@@ -9,10 +9,15 @@ TOKEN_PATTERNS = [
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 ]
 
+
 def scan_paths(paths: list[str]) -> list[str]:
     return [p for p in paths if BLOCKED_NAMES.search(PurePath(p).as_posix())]
 
+
 def scan_added_lines(diff: str) -> list[str]:
-    added = [l[1:] for l in diff.splitlines()
-             if l.startswith("+") and not l.startswith("+++")]
+    added = [
+        l[1:]
+        for l in diff.splitlines()
+        if l.startswith("+") and not l.startswith("+++")
+    ]
     return [l for l in added if any(p.search(l) for p in TOKEN_PATTERNS)]

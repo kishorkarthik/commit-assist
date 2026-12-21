@@ -20,6 +20,7 @@ class Config:
 def load_config() -> Config:
     name = os.environ.get("COMMIT_ASSIST_PROVIDER", "gemini")
     base_url, key_var = PRESETS[name]
+    base_url = os.environ.get("COMMIT_ASSIST_BASE_URL", base_url)
     api_key = (
         os.environ[key_var] if key_var else "ollama"
     )  # client needs a non-empty string

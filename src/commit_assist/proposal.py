@@ -2,10 +2,23 @@ import json
 import re
 from dataclasses import dataclass, field
 
-TYPES = {"feat", "fix", "chore", "refactor", "build", "test", "docs", "ci", "style", "perf"}
+TYPES = {
+    "feat",
+    "fix",
+    "chore",
+    "refactor",
+    "build",
+    "test",
+    "docs",
+    "ci",
+    "style",
+    "perf",
+}
+
 
 class ProposalError(ValueError):
     """Raised with a message written to be read by the model."""
+
 
 @dataclass
 class Proposal:
@@ -26,6 +39,7 @@ class Proposal:
     def render(self) -> str:
         return self.header() + (f"\n\n{self.body.strip()}" if self.body else "")
 
+
 def parse_proposal(text: str) -> Proposal:
     cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
     try:
@@ -35,7 +49,9 @@ def parse_proposal(text: str) -> Proposal:
     if not isinstance(data, dict):
         raise ProposalError("Top-level JSON must be an object.")
     if data.get("type") not in TYPES:
-        raise ProposalError(f"'type' must be one of {sorted(TYPES)}, got {data.get('type')!r}.")
+        raise ProposalError(
+            f"'type' must be one of {sorted(TYPES)}, got {data.get('type')!r}."
+        )
     subject = data.get("subject")
     if not isinstance(subject, str) or not subject.strip():
         raise ProposalError("'subject' must be a non-empty string.")
@@ -49,11 +65,22 @@ def parse_proposal(text: str) -> Proposal:
     recommended = bool(split.get("recommended", False))
     groups = split.get("groups") or []
     if recommended and (not split.get("reason") or not groups):
-        raise ProposalError("When split.recommended is true, 'split' needs a reason and at least one group.")
+        raise ProposalError(
+            "When split.recommended is true, 'split' needs a reason and at least one group."
+        )
 
-    p = Proposal(type=data["type"], subject=subject.strip(), scope=scope, body=data.get("body") or None,
-                 breaking=bool(data.get("breaking", False)), split_recommended=recommended,
-                 split_reason=split.get("reason"), split_groups=groups)
+    p = Proposal(
+        type=data["type"],
+        subject=subject.strip(),
+        scope=scope,
+        body=data.get("body") or None,
+        breaking=bool(data.get("breaking", False)),
+        split_recommended=recommended,
+        split_reason=split.get("reason"),
+        split_groups=groups,
+    )
     if len(p.header()) > 72:
-        raise ProposalError(f"Header is {len(p.header())} characters; the limit is 72: {p.header()!r}")
+        raise ProposalError(
+            f"Header is {len(p.header())} characters; the limit is 72: {p.header()!r}"
+        )
     return p

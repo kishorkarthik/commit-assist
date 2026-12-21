@@ -17,8 +17,10 @@ Subject: imperative mood, lowercase, no trailing period. The full header
 "type(scope): subject" must be at most 72 characters.
 Set split.recommended only if the diff clearly mixes unrelated concerns."""
 
+
 class HarnessError(RuntimeError):
     pass
+
 
 def _execute(call) -> str:
     try:
@@ -27,27 +29,43 @@ def _execute(call) -> str:
         return "Error: tool arguments were not valid JSON."
     return run_tool(call.function.name, args)
 
-def propose(client, model: str, max_turns: int = MAX_TURNS, max_retries: int = MAX_RETRIES) -> Proposal:
+
+def propose(
+    client, model: str, max_turns: int = MAX_TURNS, max_retries: int = MAX_RETRIES
+) -> Proposal:
     messages = [
         {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": "Propose a commit message for the currently staged changes."},
+        {
+            "role": "user",
+            "content": "Propose a commit message for the currently staged changes.",
+        },
     ]
     retries = 0
     for _ in range(max_turns):
-        resp = client.chat.completions.create(model=model, messages=messages, tools=TOOL_DEFS)
+        resp = client.chat.completions.create(
+            model=model, messages=messages, tools=TOOL_DEFS
+        )
         msg = resp.choices[0].message
         entry = {"role": "assistant", "content": msg.content}
         if msg.tool_calls:
             entry["tool_calls"] = [
-                {"id": c.id, "type": "function",
-                 "function": {"name": c.function.name, "arguments": c.function.arguments}}
+                {
+                    "id": c.id,
+                    "type": "function",
+                    "function": {
+                        "name": c.function.name,
+                        "arguments": c.function.arguments,
+                    },
+                }
                 for c in msg.tool_calls
             ]
         messages.append(entry)
 
         if msg.tool_calls:
             for call in msg.tool_calls:
-                messages.append({"role": "tool", "tool_call_id": call.id, "content": _execute(call)})
+                messages.append(
+                    {"role": "tool", "tool_call_id": call.id, "content": _execute(call)}
+                )
             continue
 
         try:
@@ -55,7 +73,13 @@ def propose(client, model: str, max_turns: int = MAX_TURNS, max_retries: int = M
         except ProposalError as err:
             retries += 1
             if retries > max_retries:
-                raise HarnessError(f"No valid proposal after {max_retries} retries. Last error: {err}")
-            messages.append({"role": "user",
-                             "content": f"Your reply was rejected: {err}\nReply again with ONLY the corrected JSON object."})
+                raise HarnessError(
+                    f"No valid proposal after {max_retries} retries. Last error: {err}"
+                )
+            messages.append(
+                {
+                    "role": "user",
+                    "content": f"Your reply was rejected: {err}\nReply again with ONLY the corrected JSON object.",
+                }
+            )
     raise HarnessError(f"No proposal within {max_turns} turns.")

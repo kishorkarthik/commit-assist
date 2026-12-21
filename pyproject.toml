@@ -7,10 +7,12 @@ authors = [
     { name = "kishorkarthik", email = "kishorkarthikr@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "openai>=3.74.1",
+]
 
 [project.scripts]
-commit-assist = "commit_assist:main"
+commit-assist = "commit_assist.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]

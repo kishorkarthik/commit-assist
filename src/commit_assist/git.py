@@ -15,3 +15,7 @@ def recent_subjects(n: int = 20) -> list[str]:
         return _git("log", f"-n{n}", "--pretty=format:%s").splitlines()
     except subprocess.CalledProcessError:  # brand-new repo, no commits yet
         return []
+
+
+def staged_paths() -> list[str]:
+    return _git("diff", "--staged", "--name-only").splitlines()

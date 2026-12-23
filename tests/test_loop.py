@@ -62,3 +62,14 @@ def test_turn_limit_stops_runaway_tool_calls():
     client = FakeClient([reply(tool_calls=[tool_call("get_recent_log")])] * 3)
     with pytest.raises(loop.HarnessError):
         loop.propose(client, "m", max_turns=3)
+
+def test_log_records_events_in_order():
+    events = []
+    client = FakeClient([
+        reply(tool_calls=[tool_call("get_staged_diff")]),
+        reply("nope"),
+        reply(GOOD),
+    ])
+    loop.propose(client, "m", log=lambda event, **data: events.append(event))
+    assert events == ["start", "assistant", "tool_result",
+                      "assistant", "rejected", "assistant", "proposal"]

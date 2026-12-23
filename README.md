@@ -61,6 +61,9 @@ export COMMIT_ASSIST_BASE_URL=http://<windows-host-ip>:11434/v1
 
 The first request after a model has been idle can take tens of seconds while it loads. Later requests are much faster.
 
+## Debugging
+`commit-assist --debug` writes a JSON Lines transcript to `~/.local/state/commit-assist/transcripts/`, one event per line (start, assistant, tool_result, rejected, proposal, gave_up), and transcripts contain excerpts of your diffs, so treat them as private.
+
 ## Usage
 
 Stage some changes, then run it from inside the repo:

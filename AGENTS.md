@@ -48,7 +48,7 @@ Run the CLI against a throwaway repo (for example under `/tmp`), never against a
 ## Configuration and secrets
 
 - Provider and model come from environment variables (`COMMIT_ASSIST_PROVIDER`, `COMMIT_ASSIST_MODEL`) and keys from `GEMINI_API_KEY` or the provider's equivalent. Never read keys from files in the repo.
-- Never commit secrets, `.env` files, API keys, access tokens, private keys, or local scratch artifacts. Transcript logs belong in the git-ignored `transcripts/` directory.
+- Transcripts are written outside any repository and must never be committed or copied into fixtures without checking them for secrets.
 - When adding a new ignorable artifact, update `.gitignore` in the same change.
 
 ## Testing
